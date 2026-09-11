@@ -1,0 +1,45 @@
+@use 'sass:color';
+@use 'sass:map';
+@use 'tokens' as *;
+
+@mixin card($padding: 1.25rem) {
+    background: #fff;
+    border: 1px solid $slate-200;
+    border-radius: $radius;
+    box-shadow: $shadow-card;
+    padding: $padding;
+}
+
+@mixin focus-ring($color: $brand-500) {
+    outline: none;
+    box-shadow: 0 0 0 3px color.change($color, $alpha: 0.3);
+}
+
+@mixin line-clamp($lines) {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@mixin up($breakpoint) {
+    @media (min-width: map.get($breakpoints, $breakpoint)) {
+        @content;
+    }
+}
+
+// Solid button variant: background, hover shade and focus ring from one colour.
+@mixin button-variant($bg, $fg: #fff) {
+    background: $bg;
+    color: $fg;
+    border-color: $bg;
+
+    &:hover:not(:disabled) {
+        background: color.adjust($bg, $lightness: -6%);
+        border-color: color.adjust($bg, $lightness: -6%);
+    }
+
+    &:focus-visible {
+        @include focus-ring($bg);
+    }
+}

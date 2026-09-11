@@ -1,0 +1,236 @@
+// Global component layer, authored in Sass. Wrapped in @layer components so
+// Tailwind utilities (in the later "utilities" layer) can still override it.
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+@layer components {
+    .card {
+        @include card;
+
+        &--flush {
+            padding: 0;
+            overflow: hidden;
+        }
+    }
+
+    .card-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: $slate-900;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: $slate-900;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        height: 2.25rem;
+        padding: 0 0.9rem;
+        border: 1px solid transparent;
+        border-radius: $radius-sm;
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 120ms $ease-out, border-color 120ms $ease-out, color 120ms $ease-out;
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        &-primary {
+            @include button-variant($brand-600);
+        }
+
+        &-danger {
+            @include button-variant($danger);
+        }
+
+        &-secondary {
+            background: #fff;
+            color: $slate-700;
+            border-color: $slate-300;
+
+            &:hover:not(:disabled) {
+                background: $slate-50;
+                border-color: $slate-400;
+            }
+
+            &:focus-visible {
+                @include focus-ring;
+            }
+        }
+
+        &-ghost {
+            background: transparent;
+            color: $slate-600;
+
+            &:hover:not(:disabled) {
+                background: $slate-100;
+                color: $slate-900;
+            }
+        }
+
+        &-sm {
+            height: 1.875rem;
+            padding: 0 0.65rem;
+            font-size: 0.8125rem;
+        }
+    }
+
+    .label {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: $slate-700;
+    }
+
+    .input,
+    .select {
+        display: block;
+        width: 100%;
+        height: 2.375rem;
+        padding: 0 0.75rem;
+        border: 1px solid $slate-300;
+        border-radius: $radius-sm;
+        background: #fff;
+        font-size: 0.875rem;
+        color: $slate-900;
+        transition: border-color 120ms $ease-out, box-shadow 120ms $ease-out;
+
+        &::placeholder {
+            color: $slate-400;
+        }
+
+        &:focus {
+            border-color: $brand-500;
+            @include focus-ring;
+        }
+
+        &.has-error {
+            border-color: $danger;
+        }
+    }
+
+    textarea.input {
+        height: auto;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .field-error {
+        margin-top: 0.3rem;
+        font-size: 0.75rem;
+        color: $danger;
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.7rem;
+        border: 1px solid $slate-200;
+        border-radius: 999px;
+        background: #fff;
+        font-size: 0.8125rem;
+        color: $slate-600;
+        cursor: pointer;
+        transition: all 120ms $ease-out;
+
+        &:hover {
+            border-color: $slate-300;
+            color: $slate-900;
+        }
+
+        &.is-active {
+            background: $brand-50;
+            border-color: $brand-300;
+            color: $brand-700;
+            font-weight: 600;
+        }
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+
+        th {
+            padding: 0.6rem 1rem;
+            text-align: left;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: $slate-500;
+            background: $slate-50;
+            border-bottom: 1px solid $slate-200;
+        }
+
+        td {
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid $slate-100;
+            color: $slate-700;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .skeleton {
+        border-radius: $radius-sm;
+        background: linear-gradient(90deg, $slate-100 0%, $slate-200 50%, $slate-100 100%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.2s ease-in-out infinite;
+    }
+
+    .modal {
+        width: calc(100% - 2rem);
+        margin: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: $shadow-pop;
+
+        &::backdrop {
+            background: color.change($slate-900, $alpha: 0.45);
+            backdrop-filter: blur(2px);
+        }
+
+        &[open] {
+            animation: modal-in 160ms $ease-out;
+        }
+    }
+}
+
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
