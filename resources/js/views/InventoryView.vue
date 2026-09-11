@@ -144,7 +144,7 @@ const ageTone = (days) => (days > 90 ? 'text-rose-600' : days > 60 ? 'text-amber
                             </div>
                             <div>
                                 <dt class="text-slate-400">On lot</dt>
-                                <dd class="font-medium tabular-nums" :class="ageTone(v.days_in_stock)">{{ v.days_in_stock }} days</dd>
+                                <dd class="font-medium tabular-nums" :class="ageTone(v.days_in_stock)">{{ v.days_in_stock }} {{ v.days_in_stock === 1 ? 'day' : 'days' }}</dd>
                             </div>
                         </dl>
                     </RouterLink>
