@@ -1,0 +1,56 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        COMPOSER_DEV: "true" # demo image: keep Faker so the seeder can run
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8080
+      SANCTUM_STATEFUL_DOMAINS: localhost:8080
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: drivedesk
+      DB_USERNAME: drivedesk
+      DB_PASSWORD: secret
+      RUN_MIGRATIONS: "true"
+    volumes:
+      # Shared with nginx so it can serve /build assets straight from disk.
+      - public:/var/www/html/public
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - public:/var/www/html/public:ro
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: drivedesk
+      MYSQL_USER: drivedesk
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "33060:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:
+  public:
