@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+# Single-container demo image for Render's free tier.
+# SQLite inside the container, re-created and re-seeded on every start, so the
+# public demo always resets to clean data. The main Dockerfile (PHP-FPM + nginx
+# + MySQL via docker-compose) is unchanged.
+
+# --- 1. Front-end assets -----------------------------------------------------
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY vite.config.js ./
+COPY resources ./resources
+COPY public ./public
+RUN npm run build
+
+# --- 2. Composer dependencies (dev deps kept: the seeder needs Faker) ---------
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
+COPY . .
+RUN composer dump-autoload --optimize --no-scripts
+
+# --- 3. Runtime ----------------------------------------------------------------
+FROM php:8.4-cli-alpine
+
+RUN apk add --no-cache icu-libs libzip \
+    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libzip-dev \
+    && docker-php-ext-install -j"$(nproc)" bcmath intl opcache zip \
+    && apk del .build-deps
+
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/render-entrypoint.sh /usr/local/bin/entrypoint
+
+WORKDIR /var/www/html
+COPY --from=vendor --chown=www-data:www-data /app ./
+COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
+
+RUN php artisan package:discover --ansi \
+    && chmod +x /usr/local/bin/entrypoint \
+    && rm -f .env database/database.sqlite
+
+USER www-data
+ENV PORT=10000
+EXPOSE 10000
+ENTRYPOINT ["entrypoint"]

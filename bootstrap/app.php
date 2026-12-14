@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // First-party SPA: authenticate API calls with the session cookie (Sanctum).
         $middleware->statefulApi();
+        // Behind a TLS-terminating proxy (Render) so URLs and secure cookies use https.
+        $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo('/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
